@@ -1,0 +1,12 @@
+{% import '_includes/forms.twig' as forms %}
+
+{{ forms.selectField({
+    label: 'Result'|t('pdfgate'),
+    id: 'mode',
+    name: 'mode',
+    value: form.mode,
+    options: [
+        {label: 'Replace the original file'|t('pdfgate'), value: 'replace'},
+        {label: 'Save as a new file next to the original'|t('pdfgate'), value: 'copy'},
+    ],
+}) }}

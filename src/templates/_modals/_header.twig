@@ -1,0 +1,13 @@
+{# Heading, the selected files and the hidden values every asset dialog posts. #}
+<h2>{{ title }}</h2>
+<p class="light">
+    {%- if assets|length == 1 -%}
+        {{ assets[0].filename }}
+    {%- else -%}
+        {{ '{count} PDF files selected'|t('pdfgate', {count: assets|length}) }}
+    {%- endif -%}
+</p>
+{{ hiddenInput('operation', operation) }}
+{% for asset in assets %}
+    {{ hiddenInput('assetIds[]', asset.id) }}
+{% endfor %}

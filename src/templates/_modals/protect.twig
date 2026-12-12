@@ -1,0 +1,43 @@
+{% import '_includes/forms.twig' as forms %}
+
+{% include 'pdfgate/_modals/_header' with {operation: 'protect'} %}
+
+{{ forms.passwordField({
+    label: 'Password to open'|t('pdfgate'),
+    instructions: 'Required to open the PDF.'|t('pdfgate'),
+    id: 'userPassword',
+    name: 'userPassword',
+    autocomplete: 'new-password',
+    required: true,
+}) }}
+
+{{ forms.passwordField({
+    label: 'Owner password'|t('pdfgate'),
+    instructions: 'Lifts the restrictions below. Leave empty to use the password to open.'|t('pdfgate'),
+    id: 'ownerPassword',
+    name: 'ownerPassword',
+    autocomplete: 'new-password',
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Disable printing'|t('pdfgate'),
+    id: 'disablePrint',
+    name: 'disablePrint',
+    on: form.disablePrint,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Disable copying'|t('pdfgate'),
+    id: 'disableCopy',
+    name: 'disableCopy',
+    on: form.disableCopy,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Disable editing'|t('pdfgate'),
+    id: 'disableEditing',
+    name: 'disableEditing',
+    on: form.disableEditing,
+}) }}
+
+{% include 'pdfgate/_modals/_mode' %}

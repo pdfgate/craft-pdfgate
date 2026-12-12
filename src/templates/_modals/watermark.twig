@@ -1,0 +1,94 @@
+{% import '_includes/forms.twig' as forms %}
+
+{% include 'pdfgate/_modals/_header' with {operation: 'watermark'} %}
+
+{{ forms.selectField({
+    label: 'Watermark'|t('pdfgate'),
+    instructions: 'Stamped on every page of the PDF.'|t('pdfgate'),
+    id: 'type',
+    name: 'type',
+    value: form.type,
+    options: [
+        {label: 'Text'|t('pdfgate'), value: 'text'},
+        {label: 'Image'|t('pdfgate'), value: 'image'},
+    ],
+    toggle: true,
+    targetPrefix: 'pdfgate-watermark-',
+}) }}
+
+<div id="pdfgate-watermark-text"{% if form.type != 'text' %} class="hidden"{% endif %}>
+    {{ forms.textField({
+        label: 'Text'|t('pdfgate'),
+        id: 'text',
+        name: 'text',
+        value: form.text,
+        required: true,
+    }) }}
+
+    {{ forms.textField({
+        label: 'Font size'|t('pdfgate'),
+        id: 'fontSize',
+        name: 'fontSize',
+        type: 'number',
+        min: 1,
+        max: 500,
+        size: 5,
+        value: form.fontSize,
+    }) }}
+
+    {{ forms.colorField({
+        label: 'Color'|t('pdfgate'),
+        id: 'fontColor',
+        name: 'fontColor',
+        value: form.fontColor,
+    }) }}
+</div>
+
+<div id="pdfgate-watermark-image"{% if form.type != 'image' %} class="hidden"{% endif %}>
+    {{ forms.elementSelectField({
+        label: 'Image'|t('pdfgate'),
+        instructions: 'A PNG or JPEG from your assets.'|t('pdfgate'),
+        id: 'imageAssetId',
+        name: 'imageAssetId',
+        elementType: 'craft\\elements\\Asset',
+        criteria: {kind: 'image'},
+        single: true,
+        limit: 1,
+        required: true,
+    }) }}
+
+    {{ forms.textField({
+        label: 'Image width'|t('pdfgate'),
+        instructions: 'In points. Leave empty to keep the size of the image.'|t('pdfgate'),
+        id: 'imageWidth',
+        name: 'imageWidth',
+        type: 'number',
+        min: 1,
+        size: 5,
+        value: form.imageWidth,
+    }) }}
+</div>
+
+{{ forms.textField({
+    label: 'Opacity (%)'|t('pdfgate'),
+    id: 'opacity',
+    name: 'opacity',
+    type: 'number',
+    min: 1,
+    max: 100,
+    size: 5,
+    value: form.opacity,
+}) }}
+
+{{ forms.textField({
+    label: 'Rotation (degrees)'|t('pdfgate'),
+    id: 'rotate',
+    name: 'rotate',
+    type: 'number',
+    min: -360,
+    max: 360,
+    size: 5,
+    value: form.rotate,
+}) }}
+
+{% include 'pdfgate/_modals/_mode' %}

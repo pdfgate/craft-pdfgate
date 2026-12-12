@@ -1,0 +1,147 @@
+{% import '_includes/forms.twig' as forms %}
+
+{% macro overridden(name, overrides) -%}
+    {%- if name in overrides -%}
+        {{ 'This is set by “{name}” in config/pdfgate.php.'|t('pdfgate', {name: name}) }}
+    {%- endif -%}
+{%- endmacro %}
+{% from _self import overridden %}
+
+{% if not settings.hasUsableApiKey() %}
+    <p class="warning has-icon">
+        <span class="icon" aria-hidden="true"></span>
+        <span>{{ 'Add an API key to turn on the entry and asset actions.'|t('pdfgate') }}</span>
+    </p>
+{% endif %}
+
+{{ forms.autosuggestField({
+    label: 'API key'|t('pdfgate'),
+    instructions: 'Create a key in the [PDFGate dashboard](https://dashboard.pdfgate.com/). A key that starts with `test_` uses the sandbox. Enter an environment variable such as `$PDFGATE_API_KEY` to keep the key out of the project config.'|t('pdfgate'),
+    id: 'apiKey',
+    name: 'apiKey',
+    value: settings.apiKey,
+    suggestEnvVars: true,
+    required: true,
+    errors: settings.getErrors('apiKey'),
+    disabled: 'apiKey' in overrides,
+    warning: overridden('apiKey', overrides),
+}) }}
+
+<hr>
+
+<h2>{{ 'Entries'|t('pdfgate') }}</h2>
+
+{{ forms.selectField({
+    label: 'PDF source'|t('pdfgate'),
+    instructions: 'What PDFGate renders when an entry is exported. With the public URL the site must be reachable from the internet and the entry must be live. With HTML, Craft renders the entry template and sends the result, which also works for drafts and for sites that are not public.'|t('pdfgate'),
+    id: 'source',
+    name: 'source',
+    value: settings.source,
+    options: [
+        {label: 'The public URL of the entry'|t('pdfgate'), value: 'url'},
+        {label: 'HTML rendered by Craft'|t('pdfgate'), value: 'html'},
+    ],
+    errors: settings.getErrors('source'),
+    disabled: 'source' in overrides,
+    warning: overridden('source', overrides),
+}) }}
+
+{{ forms.selectField({
+    label: 'Page size'|t('pdfgate'),
+    id: 'pageSize',
+    name: 'pageSize',
+    value: settings.pageSize,
+    options: pageSizes|map(size => {label: size|capitalize, value: size}),
+    errors: settings.getErrors('pageSize'),
+    disabled: 'pageSize' in overrides,
+    warning: overridden('pageSize', overrides),
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Print background colors and images'|t('pdfgate'),
+    id: 'printBackground',
+    name: 'printBackground',
+    on: settings.printBackground,
+    disabled: 'printBackground' in overrides,
+    warning: overridden('printBackground', overrides),
+}) }}
+
+{{ forms.textField({
+    label: 'Entries per export'|t('pdfgate'),
+    instructions: 'The most entries that can be selected for one export. Several entries are downloaded as a zip file.'|t('pdfgate'),
+    id: 'maxEntriesPerExport',
+    name: 'maxEntriesPerExport',
+    type: 'number',
+    min: 1,
+    size: 5,
+    value: settings.maxEntriesPerExport,
+    errors: settings.getErrors('maxEntriesPerExport'),
+    disabled: 'maxEntriesPerExport' in overrides,
+    warning: overridden('maxEntriesPerExport', overrides),
+}) }}
+
+<hr>
+
+<h2>{{ 'Download links for visitors'|t('pdfgate') }}</h2>
+
+{{ forms.lightswitchField({
+    label: 'Allow download links in templates'|t('pdfgate'),
+    instructions: 'Turns on the links created by `craft.pdfgate.downloadUrl(entry)`. Links are signed and only live entries are served.'|t('pdfgate'),
+    id: 'downloadRoute',
+    name: 'downloadRoute',
+    on: settings.downloadRoute,
+    disabled: 'downloadRoute' in overrides,
+    warning: overridden('downloadRoute', overrides),
+}) }}
+
+{{ forms.textField({
+    label: 'Downloads per minute for each visitor'|t('pdfgate'),
+    instructions: 'Counted per IP address. 0 means no limit.'|t('pdfgate'),
+    id: 'throttle',
+    name: 'throttle',
+    type: 'number',
+    min: 0,
+    size: 5,
+    value: settings.throttle,
+    errors: settings.getErrors('throttle'),
+    disabled: 'throttle' in overrides,
+    warning: overridden('throttle', overrides),
+}) }}
+
+{{ forms.textField({
+    label: 'Minutes to reuse a rendered PDF'|t('pdfgate'),
+    instructions: 'A PDF rendered for a download link is served again to other visitors for this long, so a popular page does not use one conversion per click. The PDF is rendered again when the entry is saved. 0 renders on every request. HTML renders are never reused.'|t('pdfgate'),
+    id: 'cacheMinutes',
+    name: 'cacheMinutes',
+    type: 'number',
+    min: 0,
+    size: 5,
+    value: settings.cacheMinutes,
+    errors: settings.getErrors('cacheMinutes'),
+    disabled: 'cacheMinutes' in overrides,
+    warning: overridden('cacheMinutes', overrides),
+}) }}
+
+<hr>
+
+<h2>{{ 'PDF assets'|t('pdfgate') }}</h2>
+
+{{ forms.lightswitchField({
+    label: 'Linearize compressed PDFs'|t('pdfgate'),
+    instructions: 'A linearized PDF shows its first page in the browser before the whole file has loaded.'|t('pdfgate'),
+    id: 'linearize',
+    name: 'linearize',
+    on: settings.linearize,
+    disabled: 'linearize' in overrides,
+    warning: overridden('linearize', overrides),
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Delete documents from PDFGate when done'|t('pdfgate'),
+    instructions: 'Every export and asset action creates documents in your PDFGate account. When this is on, they are deleted as soon as the file is back in Craft or sent to the browser.'|t('pdfgate'),
+    id: 'deleteRemoteDocuments',
+    name: 'deleteRemoteDocuments',
+    on: settings.deleteRemoteDocuments,
+    disabled: 'deleteRemoteDocuments' in overrides,
+    warning: overridden('deleteRemoteDocuments', overrides),
+}) }}
